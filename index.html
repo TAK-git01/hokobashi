@@ -1,0 +1,1550 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>豊公橋 ⇄ 名古屋駅 市バス案内</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --muted-light: #64748b;
+      --primary: #0b5ed7;
+      --primary-dark: #084298;
+      --primary-soft: #e7f1ff;
+      --accent: #0f766e;
+      --accent-soft: #e6f7f5;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --amber-border: #fcd34d;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --radius: 16px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --shadow-lg: 0 8px 24px rgba(11, 94, 215, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Meiryo", -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 24px;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, #0b5ed7 0%, #0a4aa6 100%);
+      color: #ffffff;
+      padding: 16px 16px 14px;
+      box-shadow: 0 4px 12px rgba(11, 94, 215, 0.18);
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .app-title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .clock-pill {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .header-meta {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    .dia-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #ffffff;
+      color: var(--primary-dark);
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+    }
+
+    .dia-badge.sat {
+      color: #0369a1;
+      background: #e0f2fe;
+    }
+
+    .dia-badge.sun {
+      color: #b91c1c;
+      background: #fee2e2;
+    }
+
+    /* Main Container */
+    .content {
+      padding: 12px 14px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+
+    /* Notice Banner */
+    .notice-bar {
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      color: #78350f;
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      line-height: 1.45;
+    }
+
+    /* Controls Card */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .label-sm {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted-light);
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Direction Toggle */
+    .seg-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 12px;
+      gap: 4px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
+      padding: 11px 8px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-family: inherit;
+    }
+
+    .seg-btn span.sub {
+      font-size: 11px;
+      font-weight: 600;
+      opacity: 0.85;
+    }
+
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--primary-dark);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1);
+    }
+
+    /* Destination Buttons */
+    .dest-row {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .dest-btn {
+      flex: 1;
+      min-width: 140px;
+      border: 2px solid var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-size: 16px;
+      font-weight: 800;
+      padding: 12px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-family: inherit;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .dest-btn:active {
+      transform: scale(0.98);
+    }
+
+    .dest-btn .route-tag {
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--primary);
+      color: #ffffff;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 12px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px 6px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Bus Result Cards */
+    .bus-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .bus-card.primary-card {
+      border: 2px solid var(--primary);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .card-rank {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .rank-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .rank-badge.next {
+      background: #334155;
+    }
+
+    .route-chip {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      background: var(--primary-soft);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .route-chip.left {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .time-grid {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .countdown-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 12px;
+      text-align: center;
+      min-width: 90px;
+    }
+
+    .primary-card .countdown-box {
+      background: var(--primary-soft);
+      border-color: #bfdbfe;
+    }
+
+    .countdown-label {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .countdown-num {
+      font-size: 28px;
+      font-weight: 900;
+      line-height: 1.1;
+      color: var(--primary-dark);
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+
+    .countdown-num.soon {
+      color: var(--danger);
+    }
+
+    .countdown-unit {
+      font-size: 12px;
+      font-weight: 700;
+      margin-left: 1px;
+    }
+
+    .dep-arr {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .dep-line {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .dep-time {
+      font-size: 28px;
+      font-weight: 900;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .dep-text {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .arr-line {
+      font-size: 14px;
+      color: var(--muted);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .arr-time {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .estimate-tag {
+      font-size: 10px;
+      font-weight: 800;
+      background: #e2e8f0;
+      color: #334155;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .info-rows {
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .info-key {
+      color: var(--muted-light);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .info-val {
+      color: var(--text);
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .pole-badge {
+      display: inline-block;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .sub-note {
+      margin-top: 6px;
+      background: var(--surface-soft);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 12px;
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    /* Comparison / Walk Alternative Card */
+    .compare-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 12px;
+      box-shadow: var(--shadow);
+      font-size: 13px;
+    }
+
+    .compare-card.warn {
+      border-left-color: #d97706;
+    }
+
+    .compare-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .compare-body {
+      color: var(--muted);
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+
+    /* End of service card */
+    .empty-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 16px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .empty-card h3 {
+      margin: 0 0 6px;
+      color: var(--text);
+      font-size: 16px;
+    }
+
+    /* Timetable View */
+    .tt-filter {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .chip-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .chip-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .tt-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tt-table th,
+    .tt-table td {
+      border-bottom: 1px solid var(--border);
+      padding: 7px 6px;
+      vertical-align: top;
+    }
+
+    .tt-table th {
+      width: 44px;
+      text-align: center;
+      background: #f8fafc;
+      color: var(--text);
+      font-weight: 800;
+      border-right: 1px solid var(--border);
+    }
+
+    .tt-min {
+      display: inline-block;
+      min-width: 28px;
+      padding: 2px 5px;
+      margin: 2px 4px 2px 0;
+      border-radius: 6px;
+      background: #f1f5f9;
+      color: var(--text);
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .tt-min.honjin {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .tt-min.upcoming {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    /* Controls row for testing / overrides */
+    .override-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .mini-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 7px 4px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .mini-btn.active {
+      background: var(--text);
+      border-color: var(--text);
+      color: #ffffff;
+    }
+
+    .time-sim-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .time-input {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 14px;
+      font-weight: 700;
+      font-family: inherit;
+      color: var(--text);
+      background: var(--surface-soft);
+    }
+
+    .link-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-weight: 800;
+      font-size: 13.5px;
+      text-decoration: none;
+      margin-top: 8px;
+    }
+
+    .status-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 12.5px;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted-light);
+      padding: 12px 16px 0;
+    }
+
+    .approach-card {
+      background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+      border: 1px solid #bae6fd;
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .approach-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .approach-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #0c4a6e;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .live-pill {
+      font-size: 10.5px;
+      font-weight: 800;
+      background: #0284c7;
+      color: #ffffff;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .approach-desc {
+      font-size: 12px;
+      color: #334155;
+      line-height: 1.45;
+      margin: 0;
+    }
+
+    .approach-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      background: #0284c7;
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 800;
+      text-decoration: none;
+      transition: background 0.15s ease;
+    }
+
+    .approach-btn:active {
+      background: #0369a1;
+    }
+
+    .refresh-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .btn-ghost {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="header-top">
+        <h1 class="app-title">🚌 豊公橋 ⇄ 名古屋駅</h1>
+        <div class="clock-pill" id="liveClock">--:--</div>
+      </div>
+      <div class="header-meta">
+        <div>
+          <span class="dia-badge" id="diaBadge">判定中...</span>
+          <span id="dateLabel" style="margin-left: 6px;"></span>
+        </div>
+        <span id="simTag" class="hidden" style="background:#fef3c7;color:#92400e;padding:2px 8px;border-radius:999px;font-weight:800;font-size:11px;">時刻テスト中</span>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- Direction & Destination -->
+      <section class="panel">
+        <div class="label-sm">
+          <span>方向を切り替え</span>
+          <span id="directionSummary">豊公橋 → 名古屋駅</span>
+        </div>
+        <div class="seg-toggle" role="tablist" aria-label="行き・帰り切替">
+          <button class="seg-btn active" id="btnGo" type="button">
+            行き
+            <span class="sub">豊公橋 → 名古屋駅</span>
+          </button>
+          <button class="seg-btn" id="btnReturn" type="button">
+            帰り
+            <span class="sub">名古屋駅 → 豊公橋</span>
+          </button>
+        </div>
+
+        <div class="label-sm" style="margin-top: 12px;">
+          <span>行き先ボタン</span>
+          <span style="font-size: 11px;">地下鉄乗換なし</span>
+        </div>
+        <div class="dest-row">
+          <button class="dest-btn" id="btnDestNagoya" type="button">
+            <span>📍 名古屋駅</span>
+            <span class="route-tag" id="destTag">選択中</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- View Tabs -->
+      <nav class="tabs" aria-label="表示切替">
+        <button class="tab-btn active" data-tab="guide" type="button">次のバス</button>
+        <button class="tab-btn" data-tab="timetable" type="button">時刻表</button>
+        <button class="tab-btn" data-tab="settings" type="button">設定・更新</button>
+      </nav>
+
+      <!-- TAB 1: GUIDE -->
+      <section id="tabGuide">
+        <div class="notice-bar" style="margin-bottom: 12px;">
+          <span>⚠️</span>
+          <div>
+            <strong>ダイヤ改正に関する公式注記</strong>：名古屋市交通局の公式時刻表ページに「改正前の時刻表」と表示があります。ご乗車前に下の「公式ページで確認」もあわせてご確認ください。
+          </div>
+        </div>
+
+        <div id="resultsContainer" style="display: flex; flex-direction: column; gap: 12px;"></div>
+
+        <div class="approach-card" id="approachCard" style="margin-top: 12px;">
+          <div class="approach-header">
+            <span class="approach-title">📡 市バス接近情報（公式）</span>
+            <span class="live-pill">リアルタイム</span>
+          </div>
+          <p class="approach-desc" id="approachDesc">
+            現在のバス位置・遅延状況は名古屋市交通局の公式接近情報ページで確認できます。
+          </p>
+          <a class="approach-btn" id="approachLink" href="https://www.kotsu.city.nagoya.jp/rp/bus/stand_access.html?name=%E8%B1%8A%E5%85%AC%E6%A9%8B" target="_blank" rel="noopener noreferrer">
+            豊公橋の接近情報を開く ↗
+          </a>
+        </div>
+      </section>
+
+      <!-- TAB 2: TIMETABLE -->
+      <section id="tabTimetable" class="hidden">
+        <div class="panel">
+          <div class="label-sm">
+            <span>表示する系統・のりば</span>
+            <span id="ttDiaLabel">平日</span>
+          </div>
+          <div class="tt-filter" id="ttFilter"></div>
+          <div style="font-size: 11.5px; color: var(--muted-light); margin-bottom: 8px;">
+            <span class="tt-min" style="min-width:auto;padding:1px 6px;">12</span> 直通便　
+            <span class="tt-min honjin" style="min-width:auto;padding:1px 6px;">〇12</span> 本陣止まり（直通不可）　
+            <span class="tt-min upcoming" style="min-width:auto;padding:1px 6px;">12</span> 次の発車
+          </div>
+          <div style="overflow-x: auto;">
+            <table class="tt-table" id="ttTable"></table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: SETTINGS & DATA -->
+      <section id="tabSettings" class="hidden" style="display: flex; flex-direction: column; gap: 12px;">
+        <div class="panel">
+          <div class="label-sm">ダイヤの手動切替（確認用）</div>
+          <div class="override-grid">
+            <button class="mini-btn active" data-dia="auto" type="button">自動</button>
+            <button class="mini-btn" data-dia="weekday" type="button">平日</button>
+            <button class="mini-btn" data-dia="saturday" type="button">土曜</button>
+            <button class="mini-btn" data-dia="holiday" type="button">日祝</button>
+          </div>
+
+          <div class="label-sm" style="margin-top: 14px;">時刻シミュレーション（動作確認用）</div>
+          <div class="time-sim-row">
+            <input type="time" class="time-input" id="simTimeInput" />
+            <button class="btn-ghost" id="btnApplySim" type="button">この時刻で見る</button>
+            <button class="btn-ghost" id="btnResetSim" type="button">現在時刻に戻す</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="label-sm">データ出典・自動更新について</div>
+          <ul class="status-list">
+            <li><strong>データ取得元：</strong>名古屋市交通局 公式時刻表（名駅25・中村巡回）</li>
+            <li><strong>データ更新日：</strong><span id="dataUpdatedAt">2026年12月19日（内蔵公式データ）</span></li>
+            <li><strong>毎日早朝の自動更新：</strong>GitHub Pages＋GitHub Actions（<code>update-timetable.yml</code>）の構成で使うと、毎朝4:30頃に<code>data/timetable.json</code>を自動更新します。単体HTMLで開いた場合は内蔵の公式データで動作します。</li>
+            <li><strong>接近情報について：</strong>公式サイトの制限によりページ内への直接埋め込みは行わず、ワンタップで名古屋市交通局の公式接近情報ページを開きます（推測やダミー位置情報は表示しません）。</li>
+            <li><strong>確認できない情報の扱い：</strong>中村巡回（豊公橋→名古屋駅(太閤通口)）の所要時間や、途中下車バス停の正確な通過時刻・短縮分は、公式時刻表で確認できないため推測せず「確認不可」と表示しています。</li>
+            <li><strong>到着時刻の扱い：</strong>所要時間の参考値（NAVITIME・中村高校公式アクセス等）から計算した時刻にはすべて「<strong>目安</strong>」と明記しています。交通状況により前後します。</li>
+          </ul>
+          <a class="link-btn" href="https://www.kotsu.city.nagoya.jp/rp/bus/timetable_list.html?name=%E8%B1%8A%E5%85%AC%E6%A9%8B" target="_blank" rel="noopener noreferrer">
+            豊公橋 公式時刻表を開く ↗
+          </a>
+          <a class="link-btn" href="https://www.kotsu.city.nagoya.jp/rp/bus/stand_top.html?name=%E5%90%8D%E5%8F%A4%E5%B1%8B%E9%A7%85" target="_blank" rel="noopener noreferrer">
+            名古屋駅 公式時刻表を開く ↗
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer-note">
+      名古屋市営バス 公式時刻表ベース（2026年12月19日確認） ・ 地下鉄乗換は含みません
+    </footer>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. Verified Official Timetable Data (kotsu.city.nagoya.jp)
+    //    Format: [hour, minute, isHonjinOnly]
+    //    For outbound (豊公橋→名古屋駅), each logical bus trip is paired with
+    //    its first stop pole and second stop pole so the same bus never fills
+    //    both "1st" and "2nd" cards.
+    // =========================================================================
+    const DATA = {
+      // 豊公橋 → 名古屋駅
+      go: {
+        // 名駅25 右回り（本陣経由）: 5番のりば(先発) → 1番のりば(2〜3分後再停車)
+        meieki25_right: {
+          id: 'go_right',
+          label: '名駅25（右回り・本陣経由）',
+          shortLabel: '名駅25 右回り',
+          primaryPole: '5番のりば',
+          secondaryPole: '1番のりば',
+          routeClass: 'right',
+          durationMin: 17, // 目安 (NAVITIME 16〜17分)
+          durationNote: '約16〜17分（目安）',
+          destLabel: '名古屋駅',
+          weekday: [
+            [6,14,0,16],[6,42,0,45],
+            [7,4,0,7],[7,28,0,31],[7,48,0,51],
+            [8,3,1,6],[8,36,0,39],
+            [9,29,0,32],[10,29,0,32],[11,29,0,32],[12,29,0,32],[13,29,0,32],[14,29,0,32],
+            [15,29,0,32],[15,41,0,44],
+            [16,29,0,34],
+            [17,4,0,9],[17,34,0,39],
+            [18,7,0,12],[18,46,0,51],
+            [19,27,0,30],
+            [20,7,0,10],
+            [21,5,0,8],[21,43,1,46]
+          ],
+          weekend: [
+            [6,14,0,16],[6,53,0,56],
+            [7,33,0,36],
+            [8,13,0,16],
+            [9,6,0,9],[10,6,0,9],[11,6,0,9],[12,6,0,9],[13,6,0,9],[14,6,0,9],[15,6,0,9],[16,6,0,9],
+            [17,7,0,10],
+            [18,4,0,7],[18,45,0,48],
+            [19,12,1,15],
+            [20,5,0,8],
+            [21,3,0,6],[21,43,1,45]
+          ]
+        },
+        // 名駅25 左回り（中島町経由）: 2番のりば(先発) → 3番のりば(1〜2分後再停車)
+        meieki25_left: {
+          id: 'go_left',
+          label: '名駅25（左回り・中島町経由）',
+          shortLabel: '名駅25 左回り',
+          primaryPole: '2番のりば',
+          secondaryPole: '3番のりば',
+          routeClass: 'left',
+          durationMin: 23, // 目安 (NAVITIME 22〜23分)
+          durationNote: '約22〜23分（目安）',
+          destLabel: '名古屋駅',
+          weekday: [
+            [6,27,0,28],[6,55,0,56],
+            [7,10,0,11],[7,38,0,40],
+            [8,3,0,5],[8,14,0,16],[8,24,0,26],[8,52,0,54],
+            [9,52,0,53],[10,52,0,53],[11,52,0,53],[12,52,0,53],[13,52,0,53],[14,52,0,53],[15,52,0,53],
+            [16,38,0,39],
+            [17,14,0,15],[17,49,0,50],
+            [18,14,0,15],[18,59,0,60],
+            [19,43,0,44],
+            [20,35,0,36],
+            [21,27,0,28]
+          ],
+          weekend: [
+            [6,24,0,25],[6,59,0,60],
+            [7,37,0,38],[7,54,0,55],
+            [8,15,0,16],[8,37,0,38],
+            [9,29,0,30],
+            [10,24,0,25],[11,24,0,25],[12,24,0,25],[13,24,0,25],[14,24,0,25],[15,24,0,25],[16,24,0,25],
+            [17,14,0,15],
+            [18,19,0,20],
+            [19,36,0,37],
+            [20,35,0,36],
+            [21,27,0,28]
+          ]
+        },
+        // 中村巡回（稲西車庫行・名古屋駅(太閤通口)経由）: 2番のりば → 4番のりば
+        nakamura_junkai: {
+          id: 'go_junkai',
+          label: '中村巡回（太閤通口経由）',
+          shortLabel: '中村巡回',
+          primaryPole: '2番のりば',
+          secondaryPole: '4番のりば',
+          routeClass: 'left',
+          durationMin: null, // 公式時刻表で所要時間確認不可
+          durationNote: '確認不可',
+          destLabel: '名古屋駅(太閤通口)経由・稲西車庫行',
+          weekday: [
+            [9,2,0,3],[10,2,0,3],[11,2,0,3],[12,2,0,3],[13,2,0,3],[14,2,0,3],[15,2,0,3],[16,2,0,3],[17,2,0,3]
+          ],
+          weekend: [
+            [9,2,0,3],[10,2,0,3],[11,2,0,3],[12,2,0,3],[13,2,0,3],[14,2,0,3],[15,2,0,3],[16,2,0,3],[17,2,0,3]
+          ]
+        }
+      },
+
+      // 名古屋駅 → 豊公橋（帰り）
+      ret: {
+        // 名駅25 左回り（本陣・中島町経由）
+        meieki25_left: {
+          id: 'ret_left',
+          label: '名駅25（左回り・本陣経由）',
+          shortLabel: '名駅25 左回り',
+          primaryPole: '1番のりば',
+          secondaryPole: null,
+          routeClass: 'left',
+          durationMin: 12, // 目安 (NAVITIME / 中村高校アクセス 約12分)
+          durationNote: '約12分（目安）',
+          destLabel: '豊公橋',
+          weekday: [
+            [6,43,0],[6,58,0],
+            [7,25,0],[7,50,0],
+            [8,0,0],[8,38,0],
+            [9,38,0],[10,38,0],[11,38,0],[12,38,0],[13,38,0],[14,38,0],[15,38,0],
+            [16,24,0],
+            [17,0,0],[17,35,0],
+            [18,0,0],[18,45,0],
+            [19,30,0],
+            [20,22,0],
+            [21,14,0]
+          ],
+          weekend: [
+            [6,47,0],
+            [7,25,0],
+            [8,3,0],[8,25,0],
+            [9,15,0],
+            [10,10,0],[11,10,0],[12,10,0],[13,10,0],[14,10,0],[15,10,0],[16,10,0],
+            [17,0,0],
+            [18,5,0],
+            [19,23,0],
+            [20,22,0],
+            [21,14,0]
+          ]
+        },
+        // 名駅25 右回り（大秋町・本陣経由）
+        meieki25_right: {
+          id: 'ret_right',
+          label: '名駅25（右回り・大秋町経由）',
+          shortLabel: '名駅25 右回り',
+          primaryPole: '1番のりば',
+          secondaryPole: null,
+          routeClass: 'right',
+          durationMin: 17, // 目安 (NAVITIME 18分 / 中村高校アクセス 豊公橋東16分)
+          durationNote: '約16〜18分（目安）',
+          destLabel: '豊公橋',
+          weekday: [
+            [6,27,0],
+            [7,10,0],[7,30,0],[7,45,1],
+            [8,18,0],
+            [9,10,0],[10,10,0],[11,10,0],[12,10,0],[13,10,0],[14,10,0],[15,10,0],
+            [16,10,0],[16,45,0],
+            [17,15,0],[17,48,0],
+            [18,27,0],
+            [19,10,0],[19,50,0],
+            [20,50,0],
+            [21,28,1]
+          ],
+          weekend: [
+            [6,38,0],
+            [7,18,0],[7,58,0],
+            [8,48,0],[9,48,0],[10,48,0],[11,48,0],[12,48,0],[13,48,0],[14,48,0],[15,48,0],[16,48,0],
+            [17,45,0],
+            [18,28,0],[18,55,1],
+            [19,50,0],
+            [20,48,0],
+            [21,28,1]
+          ]
+        }
+      }
+    };
+
+    // =========================================================================
+    // 2. Japanese Holiday & Service Day Detection
+    // =========================================================================
+    const JP_HOLIDAYS = new Set([
+      // 2026
+      '2026-01-01','2026-01-12','2026-02-11','2026-02-23','2026-03-20',
+      '2026-04-29','2026-05-03','2026-05-04','2026-05-05','2026-05-06',
+      '2026-07-20','2026-08-11','2026-09-21','2026-09-22','2026-09-23',
+      '2026-10-12','2026-11-03','2026-11-23',
+      // 2027
+      '2027-01-01','2027-01-11','2027-02-11','2027-02-23','2027-03-21',
+      '2027-03-22','2027-04-29','2027-05-03','2027-05-04','2027-05-05',
+      '2027-07-19','2027-08-11','2027-09-20','2027-09-23','2027-10-11',
+      '2027-11-03','2027-11-23'
+    ]);
+
+    function formatDateKey(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function detectServiceDay(date) {
+      const key = formatDateKey(date);
+      const dow = date.getDay();
+      if (dow === 0 || JP_HOLIDAYS.has(key)) return 'holiday';
+      if (dow === 6) return 'saturday';
+      return 'weekday';
+    }
+
+    function getDiaLabel(dia) {
+      if (dia === 'weekday') return '平日ダイヤ';
+      if (dia === 'saturday') return '土曜ダイヤ';
+      return '日曜・休日ダイヤ';
+    }
+
+    // =========================================================================
+    // 3. App State
+    // =========================================================================
+    const state = {
+      direction: 'go', // 'go' | 'ret'
+      tab: 'guide', // 'guide' | 'timetable' | 'settings'
+      diaOverride: 'auto', // 'auto' | 'weekday' | 'saturday' | 'holiday'
+      simMinutes: null, // null = real time, else minutes from midnight
+      ttRouteId: 'go_right',
+      updatedAtLabel: '2026年12月19日（内蔵公式データ）'
+    };
+
+    const APPROACH_URLS = {
+      go: {
+        url: 'https://www.kotsu.city.nagoya.jp/rp/bus/stand_access.html?name=%E8%B1%8A%E5%85%AC%E6%A9%8B',
+        label: '豊公橋の接近情報を開く ↗',
+        desc: '豊公橋に近づいているバス位置・直近の発車状況（名古屋市交通局 公式）を開きます。'
+      },
+      ret: {
+        url: 'https://www.kotsu.city.nagoya.jp/rp/bus/stand_access.html?name=%E5%90%8D%E5%8F%A4%E5%B1%8B%E9%A7%85',
+        label: '名古屋駅の接近情報を開く ↗',
+        desc: '名古屋駅（1番のりば・名駅25など）のバス接近情報（名古屋市交通局 公式）を開きます。'
+      }
+    };
+
+    function renderApproachCard() {
+      const cfg = APPROACH_URLS[state.direction];
+      const linkEl = document.getElementById('approachLink');
+      const descEl = document.getElementById('approachDesc');
+      if (linkEl) {
+        linkEl.href = cfg.url;
+        linkEl.textContent = cfg.label;
+      }
+      if (descEl) {
+        descEl.textContent = cfg.desc;
+      }
+      const updatedEl = document.getElementById('dataUpdatedAt');
+      if (updatedEl) {
+        updatedEl.textContent = state.updatedAtLabel;
+      }
+    }
+
+    async function loadExternalTimetable() {
+      try {
+        const res = await fetch('./data/timetable.json', { cache: 'no-store' });
+        if (!res.ok) return;
+        const json = await res.json();
+        if (json && json.data && json.data.go && json.data.ret) {
+          Object.assign(DATA.go, json.data.go);
+          Object.assign(DATA.ret, json.data.ret);
+          if (json.updatedAt) {
+            state.updatedAtLabel = json.updatedAt + '（自動更新データ）';
+          }
+          renderAll();
+        }
+      } catch (e) {
+        // Standalone/offline mode: silently keep embedded verified official timetable
+      }
+    }
+
+    function getEffectiveNow() {
+      const now = new Date();
+      if (state.simMinutes === null) {
+        return {
+          date: now,
+          nowMin: now.getHours() * 60 + now.getMinutes(),
+          sec: now.getSeconds(),
+          hhmm: `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
+        };
+      }
+      const h = Math.floor(state.simMinutes / 60);
+      const m = state.simMinutes % 60;
+      return {
+        date: now,
+        nowMin: state.simMinutes,
+        sec: 0,
+        hhmm: `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`
+      };
+    }
+
+    function getEffectiveDia(date) {
+      return state.diaOverride === 'auto' ? detectServiceDay(date) : state.diaOverride;
+    }
+
+    function fmtMin(totalMin) {
+      const norm = ((totalMin % 1440) + 1440) % 1440;
+      const h = Math.floor(norm / 60);
+      const m = norm % 60;
+      return `${h}:${String(m).padStart(2, '0')}`;
+    }
+
+    function buildTripsForDirection(direction, dia) {
+      const diaKey = dia === 'weekday' ? 'weekday' : 'weekend';
+      const group = DATA[direction];
+      const trips = [];
+      Object.values(group).forEach(route => {
+        route[diaKey].forEach(entry => {
+          const [h, m, isHonjin, secondMin] = entry;
+          const depMin = h * 60 + m;
+          const secDepMin = secondMin !== undefined ? h * 60 + secondMin : null;
+          trips.push({
+            routeId: route.id,
+            label: route.label,
+            shortLabel: route.shortLabel,
+            primaryPole: route.primaryPole,
+            secondaryPole: route.secondaryPole,
+            routeClass: route.routeClass,
+            destLabel: route.destLabel,
+            depMin,
+            secDepMin,
+            isHonjin: Boolean(isHonjin),
+            durationMin: route.durationMin,
+            durationNote: route.durationNote,
+            arrMin: route.durationMin !== null ? depMin + route.durationMin : null
+          });
+        });
+      });
+      return trips;
+    }
+
+    // =========================================================================
+    // 4. Rendering Functions
+    // =========================================================================
+    function renderHeader() {
+      const { date, hhmm } = getEffectiveNow();
+      const dia = getEffectiveDia(date);
+      const dowNames = ['日', '月', '火', '水', '木', '金', '土'];
+
+      document.getElementById('liveClock').textContent = hhmm;
+      document.getElementById('dateLabel').textContent =
+        `${date.getMonth() + 1}/${date.getDate()}(${dowNames[date.getDay()]})`;
+
+      const badge = document.getElementById('diaBadge');
+      badge.textContent = getDiaLabel(dia) + (state.diaOverride === 'auto' ? '（自動）' : '（手動）');
+      badge.className = 'dia-badge' + (dia === 'saturday' ? ' sat' : dia === 'holiday' ? ' sun' : '');
+
+      const simTag = document.getElementById('simTag');
+      if (state.simMinutes !== null) {
+        simTag.classList.remove('hidden');
+      } else {
+        simTag.classList.add('hidden');
+      }
+    }
+
+    function renderGuide() {
+      const { date, nowMin } = getEffectiveNow();
+      const dia = getEffectiveDia(date);
+      const allTrips = buildTripsForDirection(state.direction, dia);
+
+      // Eligible direct trips with confirmed arrival estimates
+      const upcomingDirect = allTrips
+        .filter(t => !t.isHonjin && t.arrMin !== null && t.depMin >= nowMin)
+        .sort((a, b) => a.arrMin - b.arrMin || a.depMin - b.depMin);
+
+      // Nakamura Junkai (departure verified, arrival time unverified)
+      const upcomingJunkai = allTrips
+        .filter(t => t.routeId === 'go_junkai' && t.depMin >= nowMin)
+        .sort((a, b) => a.depMin - b.depMin);
+
+      const container = document.getElementById('resultsContainer');
+      container.innerHTML = '';
+
+      if (upcomingDirect.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'empty-card';
+        empty.innerHTML = `
+          <h3>本日の直通バスは終了しました</h3>
+          <p style="margin:0;font-size:13px;">
+            ${state.direction === 'go' ? '豊公橋 → 名古屋駅' : '名古屋駅 → 豊公橋'}（${getDiaLabel(dia)}）の最終直通便は出発済みです。時刻表タブから始発・全便を確認できます。
+          </p>
+        `;
+        container.appendChild(empty);
+        return;
+      }
+
+      const bestTwo = upcomingDirect.slice(0, 2);
+
+      bestTwo.forEach((trip, idx) => {
+        const waitMin = trip.depMin - nowMin;
+        const isFirst = idx === 0;
+        const soonClass = waitMin <= 3 ? ' soon' : '';
+
+        const poleDisplay = trip.secondaryPole && trip.secDepMin !== null
+          ? `<span class="pole-badge">${trip.primaryPole}</span> <span style="font-size:11.5px;color:#475569;">（${trip.secondaryPole} ${fmtMin(trip.secDepMin)}発も同便）</span>`
+          : `<span class="pole-badge">${trip.primaryPole}</span>`;
+
+        const card = document.createElement('article');
+        card.className = 'bus-card' + (isFirst ? ' primary-card' : '');
+        card.innerHTML = `
+          <div class="card-rank">
+            <span class="rank-badge${isFirst ? '' : ' next'}">${isFirst ? '① 一番早く着く便' : '② その次の便'}</span>
+            <span class="route-chip ${trip.routeClass}">${trip.shortLabel}</span>
+          </div>
+          <div class="time-grid">
+            <div class="countdown-box">
+              <div class="countdown-label">あと</div>
+              <div class="countdown-num${soonClass}">${waitMin}<span class="countdown-unit">分</span></div>
+            </div>
+            <div class="dep-arr">
+              <div class="dep-line">
+                <span class="dep-time">${fmtMin(trip.depMin)}</span>
+                <span class="dep-text">発</span>
+              </div>
+              <div class="arr-line">
+                <span>→ 到着</span>
+                <span class="arr-time">${fmtMin(trip.arrMin)}</span>
+                <span class="estimate-tag">目安</span>
+              </div>
+            </div>
+          </div>
+          <div class="info-rows">
+            <div class="info-row">
+              <span class="info-key">系統・経由</span>
+              <span class="info-val">${trip.label}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-key">のりば</span>
+              <span class="info-val">${poleDisplay}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-key">所要時間</span>
+              <span class="info-val">${trip.durationNote}</span>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      // Walking alternative comparison card (no subway transfers)
+      const cmp = document.createElement('div');
+      if (state.direction === 'go') {
+        const hasLeftInBest = bestTwo.some(t => t.routeId === 'go_left');
+        cmp.className = 'compare-card';
+        if (hasLeftInBest) {
+          cmp.innerHTML = `
+            <div class="compare-title">🚶 手前で降りて歩く方法との比較（参考）</div>
+            <div class="compare-body">
+              <strong>名駅25（左回り）</strong>は終点の名古屋駅バスターミナルまで大回り・信号待ちが発生します。手前の<strong>「鷹羽町」</strong>で降りて名古屋駅まで歩く（約5〜6分）方法もありますが、鷹羽町の公式通過時刻が本アプリのデータに未収録のため、<strong>直通より何分早くなるかは確認不可</strong>です。
+            </div>
+          `;
+        } else {
+          cmp.innerHTML = `
+            <div class="compare-title">🚶 徒歩併用ルートとの比較</div>
+            <div class="compare-body">
+              現在の最速は<strong>名駅25（右回り・本陣経由）</strong>の直通（目安16〜17分）です。途中のノリタケの森→名古屋駅は徒歩約15分のため、直通バスの方が早く着く見込みです（地下鉄乗換は対象外）。
+            </div>
+          `;
+        }
+      } else {
+        cmp.className = 'compare-card';
+        cmp.innerHTML = `
+          <div class="compare-title">🚶 系統・途中下車との比較（帰り）</div>
+          <div class="compare-body">
+            名古屋駅1番のりば発は、<strong>左回り（本陣経由・目安約12分）</strong>が右回り（大秋町経由・目安約16〜18分）より早く豊公橋へ着きます。手前の「豊公橋東」下車→徒歩案は正確な徒歩分数が未確認のため比較対象外としています。
+          </div>
+        `;
+      }
+      container.appendChild(cmp);
+
+      // Show Nakamura Junkai explicitly as unverified arrival time if outbound
+      if (state.direction === 'go' && upcomingJunkai.length > 0) {
+        const jk = upcomingJunkai[0];
+        const jkWait = jk.depMin - nowMin;
+        if (jkWait <= 60) {
+          const warn = document.createElement('div');
+          warn.className = 'compare-card warn';
+          warn.innerHTML = `
+            <div class="compare-title">ℹ️ その他の便：中村巡回（到着時刻：確認不可）</div>
+            <div class="compare-body">
+              豊公橋 <strong>${fmtMin(jk.depMin)}発</strong>（あと${jkWait}分）<br />
+              のりば：<strong>2番のりば</strong>（4番のりば ${fmtMin(jk.secDepMin)}発も同便）<br />
+              行き先：稲西車庫（名古屋駅(太閤通口)経由）<br />
+              ※大回り路線のため、名古屋駅(太閤通口)までの到着時刻は公式時刻表で確認できず<strong>「確認不可」</strong>としています。
+            </div>
+          `;
+          container.appendChild(warn);
+        }
+      }
+    }
+
+    function renderTimetable() {
+      const { date, nowMin } = getEffectiveNow();
+      const dia = getEffectiveDia(date);
+      const diaKey = dia === 'weekday' ? 'weekday' : 'weekend';
+      const group = DATA[state.direction];
+      const routes = Object.values(group);
+
+      if (!routes.some(r => r.id === state.ttRouteId)) {
+        state.ttRouteId = routes[0].id;
+      }
+
+      document.getElementById('ttDiaLabel').textContent = getDiaLabel(dia);
+
+      const filterEl = document.getElementById('ttFilter');
+      filterEl.innerHTML = '';
+      routes.forEach(r => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'chip-btn' + (r.id === state.ttRouteId ? ' active' : '');
+        btn.textContent = `${r.shortLabel}（${r.primaryPole}）`;
+        btn.addEventListener('click', () => {
+          state.ttRouteId = r.id;
+          renderTimetable();
+        });
+        filterEl.appendChild(btn);
+      });
+
+      const activeRoute = routes.find(r => r.id === state.ttRouteId);
+      const entries = activeRoute[diaKey];
+
+      // Find next upcoming minute for highlight
+      const nextEntry = entries.find(e => !e[2] && (e[0] * 60 + e[1]) >= nowMin);
+      const nextMinVal = nextEntry ? nextEntry[0] * 60 + nextEntry[1] : null;
+
+      // Group by hour 6..21
+      const byHour = {};
+      for (let h = 6; h <= 21; h++) byHour[h] = [];
+      entries.forEach(e => {
+        if (!byHour[e[0]]) byHour[e[0]] = [];
+        byHour[e[0]].push(e);
+      });
+
+      const table = document.getElementById('ttTable');
+      table.innerHTML = '';
+      for (let h = 6; h <= 21; h++) {
+        const tr = document.createElement('tr');
+        const th = document.createElement('th');
+        th.textContent = h;
+        const td = document.createElement('td');
+
+        if (!byHour[h] || byHour[h].length === 0) {
+          td.innerHTML = '<span style="color:#94a3b8;font-size:12px;">―</span>';
+        } else {
+          byHour[h].forEach(e => {
+            const m = e[1];
+            const isHonjin = Boolean(e[2]);
+            const absMin = h * 60 + m;
+            const span = document.createElement('span');
+            span.className = 'tt-min' + (isHonjin ? ' honjin' : '') + (nextMinVal === absMin ? ' upcoming' : '');
+            span.textContent = (isHonjin ? '〇' : '') + String(m).padStart(2, '0');
+            td.appendChild(span);
+          });
+        }
+        tr.appendChild(th);
+        tr.appendChild(td);
+        table.appendChild(tr);
+      }
+    }
+
+    function renderAll() {
+      renderHeader();
+      document.getElementById('directionSummary').textContent =
+        state.direction === 'go' ? '豊公橋 → 名古屋駅' : '名古屋駅 → 豊公橋';
+      document.getElementById('btnGo').classList.toggle('active', state.direction === 'go');
+      document.getElementById('btnReturn').classList.toggle('active', state.direction === 'ret');
+
+      document.getElementById('tabGuide').classList.toggle('hidden', state.tab !== 'guide');
+      document.getElementById('tabTimetable').classList.toggle('hidden', state.tab !== 'timetable');
+      document.getElementById('tabSettings').classList.toggle('hidden', state.tab !== 'settings');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === state.tab);
+      });
+
+      renderApproachCard();
+      if (state.tab === 'guide') renderGuide();
+      if (state.tab === 'timetable') renderTimetable();
+    }
+
+    // =========================================================================
+    // 5. Event Listeners
+    // =========================================================================
+    document.getElementById('btnGo').addEventListener('click', () => {
+      state.direction = 'go';
+      renderAll();
+    });
+
+    document.getElementById('btnReturn').addEventListener('click', () => {
+      state.direction = 'ret';
+      renderAll();
+    });
+
+    document.getElementById('btnDestNagoya').addEventListener('click', () => {
+      state.tab = 'guide';
+      renderAll();
+    });
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.tab = btn.dataset.tab;
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll('[data-dia]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.diaOverride = btn.dataset.dia;
+        document.querySelectorAll('[data-dia]').forEach(b => b.classList.toggle('active', b === btn));
+        renderAll();
+      });
+    });
+
+    document.getElementById('btnApplySim').addEventListener('click', () => {
+      const val = document.getElementById('simTimeInput').value;
+      if (!val) return;
+      const [h, m] = val.split(':').map(Number);
+      state.simMinutes = h * 60 + m;
+      state.tab = 'guide';
+      renderAll();
+    });
+
+    document.getElementById('btnResetSim').addEventListener('click', () => {
+      state.simMinutes = null;
+      document.getElementById('simTimeInput').value = '';
+      renderAll();
+    });
+
+    // Init
+    (function init() {
+      const { hhmm } = getEffectiveNow();
+      document.getElementById('simTimeInput').value = hhmm;
+      renderAll();
+      loadExternalTimetable();
+      setInterval(() => {
+        if (state.simMinutes === null) {
+          renderHeader();
+          if (state.tab === 'guide') renderGuide();
+        }
+      }, 15000);
+    })();
+  </script>
+</body>
+</html>
