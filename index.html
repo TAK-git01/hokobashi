@@ -1091,6 +1091,36 @@
       cursor: pointer;
       font-family: inherit;
     }
+    .live-sim-box {
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 12px;
+      margin: 10px 0 12px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .live-sim-legend {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      color: #334155;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      padding: 7px 10px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+    @keyframes pulseBusHoko {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.22); opacity: 0.7; }
+    }
+    .hoko-pulse {
+      transform-origin: center;
+      transform-box: fill-box;
+      animation: pulseBusHoko 1.8s ease-in-out infinite;
+    }
   </style>
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#0b5ed7" />
@@ -1156,18 +1186,7 @@
       <section id="tabGuide">
         <div id="resultsContainer" style="display: flex; flex-direction: column; gap: 12px;"></div>
 
-        <div class="approach-card" id="approachCard" style="margin-top: 12px;">
-          <div class="approach-header">
-            <span class="approach-title">📡 市バス接近情報（公式）</span>
-            <span class="live-pill">リアルタイム</span>
-          </div>
-          <p class="approach-desc" id="approachDesc">
-            現在のバス位置・遅延状況は名古屋市交通局の公式接近情報ページで確認できます。
-          </p>
-          <a class="approach-btn" id="approachLink" href="https://www.kotsu.city.nagoya.jp/rp/bus/stand_access.html?name=%E8%B1%8A%E5%85%AC%E6%A9%8B" target="_blank" rel="noopener noreferrer">
-            豊公橋の接近情報を開く ↗
-          </a>
-        </div>
+        <div id="guideLiveContainer" style="margin-top: 12px;"></div>
       </section>
 
       <!-- TAB: VISUAL STOP / POLE MAP -->
@@ -1492,15 +1511,9 @@
     };
 
     function renderApproachCard() {
-      const cfg = APPROACH_URLS[state.direction];
-      const linkEl = document.getElementById('approachLink');
-      const descEl = document.getElementById('approachDesc');
-      if (linkEl) {
-        linkEl.href = cfg.url;
-        linkEl.textContent = cfg.label;
-      }
-      if (descEl) {
-        descEl.textContent = cfg.desc;
+      const liveEl = document.getElementById('guideLiveContainer');
+      if (liveEl) {
+        liveEl.innerHTML = buildLiveRouteCardHtml(state.direction);
       }
       const updatedEl = document.getElementById('dataUpdatedAt');
       if (updatedEl) {
@@ -1771,6 +1784,96 @@
     }
 
 
+    function buildLiveRouteCardHtml(direction) {
+      const { date, nowMin } = getEffectiveNow();
+      const dia = getEffectiveDia(date);
+      const trips = buildTripsForDirection(direction, dia).filter(t => !t.isHonjin && t.arrMin !== null);
+
+      const isGo = direction === 'go';
+      const configs = isGo
+        ? [
+            { routeId: 'go_right', label: '名駅25 右回り（本陣経由）', color: '#0b5ed7', soft: '#eff6ff', border: '#93c5fd', x: 104, stops: ['豊公橋 5→1番', '本陣', 'ノリタケの森', '名古屋駅'] },
+            { routeId: 'go_left',  label: '名駅25 左回り（中島町経由）', color: '#0f766e', soft: '#f0fdfa', border: '#5eead4', x: 256, stops: ['豊公橋 2→3番', '中村SC', '大秋町・鷹羽町', '名古屋駅'] }
+          ]
+        : [
+            { routeId: 'ret_left',  label: '名駅25 左回り（本陣経由）', color: '#0f766e', soft: '#f0fdfa', border: '#5eead4', x: 104, stops: ['名古屋駅 1番', 'ノリタケの森', '本陣', '豊公橋'] },
+            { routeId: 'ret_right', label: '名駅25 右回り（大秋町経由）', color: '#0b5ed7', soft: '#eff6ff', border: '#93c5fd', x: 256, stops: ['名古屋駅 1番', '中島町・大秋町', '豊国神社', '豊公橋'] }
+          ];
+
+      const yStart = 50;
+      const yEnd = 200;
+      let totalActive = 0;
+      let firstInfo = '';
+      let svgCols = '';
+
+      configs.forEach(cfg => {
+        const active = trips.filter(t => t.routeId === cfg.routeId && nowMin >= t.depMin && nowMin <= t.arrMin);
+        totalActive += active.length;
+        if (!firstInfo && active.length > 0) {
+          firstInfo = `${cfg.label.split('（')[0]} ${fmtMin(active[0].depMin)}発`;
+        }
+
+        // Route title pill
+        svgCols += `
+          <rect x="${cfg.x - 68}" y="12" width="136" height="22" rx="11" fill="${cfg.soft}" stroke="${cfg.border}" stroke-width="1"/>
+          <text x="${cfg.x}" y="27" text-anchor="middle" font-size="10" font-weight="800" fill="${cfg.color}">${cfg.label.replace('名駅25 ', '')}</text>
+          <line x1="${cfg.x}" y1="${yStart}" x2="${cfg.x}" y2="${yEnd}" stroke="${cfg.color}" stroke-width="5" stroke-linecap="round" opacity="0.28"/>
+        `;
+
+        // Stops along the line
+        cfg.stops.forEach((st, idx) => {
+          const y = yStart + (yEnd - yStart) * (idx / (cfg.stops.length - 1));
+          const isEnd = idx === 0 || idx === cfg.stops.length - 1;
+          svgCols += `
+            <circle cx="${cfg.x}" cy="${y}" r="${isEnd ? 6.5 : 4.5}" fill="${isEnd ? cfg.color : '#ffffff'}" stroke="${cfg.color}" stroke-width="2"/>
+            <text x="${cfg.x + 11}" y="${y + 3.5}" font-size="${isEnd ? '10.5' : '9.5'}" font-weight="${isEnd ? '800' : '600'}" fill="${isEnd ? '#0f172a' : '#475569'}">${st}</text>
+          `;
+        });
+
+        // Pulsing in-transit bus markers (up to 2 per route)
+        active.slice(0, 2).forEach(t => {
+          const frac = (nowMin - t.depMin) / Math.max(1, t.arrMin - t.depMin);
+          const by = Math.round(yStart + (yEnd - yStart) * frac);
+          svgCols += `
+            <g class="hoko-pulse">
+              <circle cx="${cfg.x}" cy="${by}" r="13" fill="${cfg.color}" opacity="0.22"/>
+            </g>
+            <circle cx="${cfg.x}" cy="${by}" r="8.5" fill="${cfg.color}" stroke="#ffffff" stroke-width="2"/>
+            <text x="${cfg.x}" y="${by + 3}" text-anchor="middle" font-size="9" font-weight="900" fill="#ffffff">バ</text>
+            <rect x="${cfg.x - 66}" y="${by - 10}" width="52" height="20" rx="10" fill="#ffffff" stroke="${cfg.color}" stroke-width="1.2"/>
+            <text x="${cfg.x - 40}" y="${by + 3.5}" text-anchor="middle" font-size="8.5" font-weight="800" fill="${cfg.color}">${fmtMin(t.depMin)}発</text>
+          `;
+        });
+      });
+
+      const legendText = totalActive > 0
+        ? `定刻ベースで現在 <strong>${totalActive}台</strong> が走行中の見込み（例：${firstInfo}）。`
+        : 'この時刻は定刻ベースで区間内を走行中の便はありません。';
+
+      const accessUrl = isGo
+        ? 'https://www.kotsu.city.nagoya.jp/rp/bus/stand_access.html?name=%E8%B1%8A%E5%85%AC%E6%A9%8B'
+        : 'https://www.kotsu.city.nagoya.jp/rp/bus/stand_access.html?name=%E5%90%8D%E5%8F%A4%E5%B1%8B%E9%A7%85';
+
+      return `
+        <div class="live-sim-box">
+          <div class="label-sm" style="margin-bottom:6px;">
+            <span>🚌 走行中バス位置ハイライト（目安）</span>
+            <span>${getDiaLabel(dia)}</span>
+          </div>
+          <div class="live-sim-legend">
+            <span>🚌</span>
+            <span>${legendText}※実際の遅延・接近情報は下の公式リンクで確認してください。</span>
+          </div>
+          <svg viewBox="0 0 360 222" width="100%" style="display:block;margin:0 auto;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;">
+            ${svgCols}
+          </svg>
+          <a class="map-pill-btn" style="display:flex;justify-content:center;margin-top:9px;background:#eff6ff;border-color:#93c5fd;color:#0b5ed7;" href="${accessUrl}" target="_blank" rel="noopener noreferrer">
+            📍 名古屋市バス公式「接近情報（実測）」を確認 ↗
+          </a>
+        </div>
+      `;
+    }
+
     function renderStopsVisual() {
       const el = document.getElementById('stopsVisualContainer');
       if (!el) return;
@@ -1838,7 +1941,7 @@
                 <polygon points="208,86 198,81 198,91" fill="#0b5ed7"/>
               </g>
               <g class="${state.poleMapFilter === 'all' || state.poleMapFilter === 'left' ? 'pm-focus' : 'pm-dim'}">
-                <path d="M 164 80 L 138 80 Q 134 80 134 98 L 134 198" fill="none" stroke="#0f766e" stroke-width="3.2" stroke-dasharray="6,4" stroke-linecap="round"/>
+                <path d="M 168 103 L 144 103 Q 134 103 134 114 L 134 198" fill="none" stroke="#0f766e" stroke-width="3.2" stroke-dasharray="6,4" stroke-linecap="round"/>
                 <polygon points="134,203 129,193 139,193" fill="#0f766e"/>
               </g>
 
@@ -1859,7 +1962,7 @@
               </g>
 
               <!-- POLE 2 (Left-loop FIRST: Teal + Junkai FIRST: Slate) -->
-              <g class="${state.poleMapFilter === 'all' || state.poleMapFilter === 'left' || state.poleMapFilter === 'junkai' ? 'pm-focus' : 'pm-dim'}" transform="translate(168,74)">
+              <g class="${state.poleMapFilter === 'all' || state.poleMapFilter === 'left' || state.poleMapFilter === 'junkai' ? 'pm-focus' : 'pm-dim'}" transform="translate(168,128)">
                 <rect x="-26" y="-22" width="52" height="28" rx="9" fill="${state.poleMapFilter === 'junkai' ? '#475569' : '#0f766e'}" stroke="#ffffff" stroke-width="2"/>
                 <text x="0" y="-5" text-anchor="middle" font-size="13" font-weight="900" fill="#ffffff">2番</text>
                 <rect x="-30" y="9" width="60" height="15" rx="4" fill="#ffffff" stroke="${state.poleMapFilter === 'junkai' ? '#94a3b8' : '#5eead4'}" stroke-width="1"/>
